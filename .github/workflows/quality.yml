@@ -19,8 +19,8 @@ concurrency:
 
 jobs:
   quality:
-    name: Tests and static analysis (Windows / Java 21)
-    runs-on: windows-latest
+    name: Tests and static analysis (macOS / Java 21)
+    runs-on: macos-latest
     steps:
       - name: Checkout source
         uses: actions/checkout@v7
@@ -33,13 +33,13 @@ jobs:
           cache: maven
 
       - name: Show tool versions
-        shell: pwsh
+        shell: bash
         run: |
           java -version
           mvn -version
 
       - name: Run unit tests, integration tests and quality gate
-        shell: pwsh
+        shell: bash
         run: mvn -B -ntp -Pquality-gate clean verify
 
       - name: Upload quality and test reports
