@@ -17,7 +17,6 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import java.time.Instant;
 import java.util.Optional;
 
-/** Централизованно преобразует исключения приложения в согласованные HTTP-ответы. */
 @RestControllerAdvice
 public class ApiExceptionHandler {
 

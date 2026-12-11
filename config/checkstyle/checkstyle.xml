@@ -14,14 +14,14 @@
         <module name="AvoidStarImport"/>
         <module name="UnusedImports"/>
         <module name="JavadocType"/>
-        <!-- Проверяет наличие Javadoc у типа: JavadocType контролирует только уже существующий комментарий. -->
+
         <module name="MissingJavadocType"/>
         <module name="TypeName"/>
         <module name="MethodName"/>
         <module name="ParameterName"/>
         <module name="LocalVariableName"/>
         <module name="MemberName"/>
-        <!-- log — общепринятое имя статического логгера SLF4J, поэтому добавлено как явное исключение. -->
+
         <module name="ConstantName">
             <property name="format" value="^([A-Z][A-Z0-9]*(_[A-Z0-9]+)*|log)$"/>
         </module>

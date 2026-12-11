@@ -5,7 +5,6 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.logging.SimpleFormatter;
 
-/** Изолированный пример стандартного Java Util Logging (JUL) без сторонних библиотек. */
 public final class JulLoggingDemo {
 
     private static final Logger LOGGER = Logger.getLogger(JulLoggingDemo.class.getName());

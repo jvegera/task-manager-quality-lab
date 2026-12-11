@@ -6,13 +6,9 @@ import org.springframework.stereotype.Component;
 
 import java.util.Locale;
 
-/** Разбирает строковое представление приоритета задачи без зависимости от локали. */
 @Component
 public class TaskPriorityParser {
 
-    /**
-     * Преобразует строку в {@link TaskPriority} или возвращает {@code null}, если параметр не задан.
-     */
     public TaskPriority parse(String rawValue) {
         if (rawValue == null) {
             return null;
@@ -22,5 +18,10 @@ public class TaskPriorityParser {
         } catch (IllegalArgumentException cause) {
             throw new InvalidTaskPriorityException(rawValue, cause);
         }
+//        return TaskPriority.valueOf(rawValue.trim().toUpperCase());
+//                } catch (IllegalArgumentException ex) {
+//                    // намеренно пустой catch: исходная причина теряется
+//        return TaskPriority.NORMAL;
+//        в try было так
     }
 }

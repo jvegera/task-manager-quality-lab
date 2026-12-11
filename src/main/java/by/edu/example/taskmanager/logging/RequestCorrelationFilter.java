@@ -12,7 +12,6 @@ import java.io.IOException;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
-/** Добавляет идентификатор корреляции к журналу и HTTP-ответу каждого запроса. */
 @Component
 public class RequestCorrelationFilter extends OncePerRequestFilter {
 
@@ -30,7 +29,7 @@ public class RequestCorrelationFilter extends OncePerRequestFilter {
         try {
             filterChain.doFilter(request, response);
         } finally {
-            // MDC привязан к потоку: очистка обязательна, иначе значение попадёт в следующий запрос.
+
             MDC.remove("requestId");
         }
     }

@@ -1,100 +1,40 @@
-# Лабораторная работа: качество Java-кода, исключения и логирование
+Checkstyle — смотрит на исходный .java файл как «редактор оформления».
+Проверяет стиль, отступы, имена и наличие документации (Javadoc).
+Бизнес-логику и баги он не понимает — ему важно, чтобы код выглядел единообразно.
 
-Проект основан на учебном Task Manager из предыдущей лабораторной работы: Java 21, Spring Boot 3.5.16, Maven, REST API `/api/tasks`, модель `Task`, приоритеты `LOW/NORMAL/HIGH`, JUnit 5 и интеграционные тесты.
+PMD — тоже смотрит на исходный .java файл, но разбирает его структуру (синтаксическое дерево).
+Ищет плохие практики и code smells (код с запашком): пустые catch, System.out.println, toUpperCase() без локали, сравнение строк через ==.
 
-## Состав комплекта
+SpotBugs смотрит уже на скомпилированный байт-код (.class в папке target/classes).
+Именно поэтому его нельзя запускать без mvn compile!
+Анализируя байт-код, он ищет реальные семантические баги: возможный NullPointerException, незакрытые ресурсы, сравнение String по ссылке (==).
 
-- `01-student-starter/` — рабочая учебная копия с заранее внесёнными дефектами. Она предназначена для первичного анализа и исправления.
-- `02-teacher-solution/` — эталонная версия после исправления. В ней настроены PMD, Checkstyle, SpotBugs, SLF4J + Logback, обработка исключений и GitHub Actions quality gate.
-- `Лабораторная_работа_Качество_Java_Исключения_Логирование.docx` — подробное пособие для преподавателя и студентов.
 
-## Требования
+mvn -B -ntp clean test два падающих
+mvn -B -ntp -DskipTests clean compile checkstyle:checkstyle pmd:pmd spotbugs:spotbugs тут отчеты
 
-- Windows 10/11;
-- JDK 21 (проверка: `java -version`);
-- Apache Maven 3.8.9+ (в исходной учебной среде использовался Maven 3.10.0; проверка: `mvn -version`);
-- Git — для этапа CI; учётная запись GitHub — для удалённого запуска Workflow.
+в сервисе ошибки
 
-## Начать работу студенту
+потом все ок
 
-1. Скопируйте папку `01-student-starter` в отдельный рабочий каталог, например `G:\Idea_Work\IPPRPO_01\task-manager-quality-lab`.
-2. Откройте PowerShell в корне скопированного проекта.
-3. Выполните `mvn -B -ntp clean test` и зафиксируйте поведение тестов до исправления.
-4. Получите отчёты статического анализа:
+Сравнить java.util.logging (JUL) с фасадом SLF4J и реализацией Logback.
 
-```powershell
-mvn -B -ntp -DskipTests clean compile checkstyle:checkstyle pmd:pmd spotbugs:spotbugs
-```
+JUL стандартный
 
-5. Изучите результаты в `target/`: `checkstyle-result.xml`, `pmd.xml`, `spotbugsXml.xml`, а также HTML-отчёты `reports/checkstyle.html` и `reports/pmd.html`. Цель `compile` обязательна: SpotBugs анализирует скомпилированный байт-код.
-6. Исправьте дефекты и реализуйте требования пособия.
-7. Запустите строгую проверку:
+mvn -B -ntp -DskipTests compile
+& "C:\Users\Romashka\AppData\Local\Programs\Eclipse Adoptium\jdk-21.0.6.7-hotspot\bin\java.exe" -cp target\classes by.edu.example.taskmanager.logging.JulLoggingDemo
 
-```powershell
-mvn -B -ntp -Pquality-gate clean verify
-```
 
-## Проверка эталонного решения
+Проверили REST API и X-Request-Id:
 
-Выполните команды из каталога `02-teacher-solution`:
+На реальном сервере (Tomcat) одновременно работает пул потоков (http-nio-18080-exec-1, 
+exec-2, exec-3…). Когда десятки пользователей шлют запросы одновременно, строки в 
+task-manager.log перемешиваются. Без общего идентификатора невозможно понять, какая ошибка 
+в ApiExceptionHandler относится к какому запросу.
 
-```powershell
-mvn -B -ntp clean verify
-mvn -B -ntp -Pquality-gate clean verify
-```
-
-После успешной сборки:
-- JAR: `target\task-manager-quality-lab-1.0.0.jar`;
-- Surefire: `target\surefire-reports\`;
-- Failsafe: `target\failsafe-reports\`;
-- JaCoCo: `target\site\jacoco\index.html`.
-
-## Запуск приложения
-
-```powershell
-mvn spring-boot:run
-```
-
-Проверка:
-
-```powershell
-Invoke-RestMethod -Uri 'http://localhost:8080/api/tasks'
-$json = '{"title":"Проверка качества","description":"Пробный запрос","priority":"HIGH"}'
-$created = Invoke-RestMethod -Method Post `
-  -Uri 'http://localhost:8080/api/tasks' `
-  -ContentType 'application/json; charset=utf-8' `
-  -Body ([Text.Encoding]::UTF8.GetBytes($json))
-$created
-Invoke-RestMethod -Uri 'http://localhost:8080/api/tasks?priority=HIGH'
-```
-
-Неправильный приоритет должен возвращать HTTP 400, а неизвестный идентификатор задачи — HTTP 404. При первом запуске рабочие задачи хранятся в памяти и очищаются при перезапуске приложения.
-
-## Логи
-
-Основной Logback-конфиг: `src/main/resources/logback-spring.xml`. Текущий журнал: `logs/task-manager.log`, архивы: `logs/archive/`. Настройки можно переопределить переменными окружения `LOG_DIR`, `APP_LOG_LEVEL`, `LOG_MAX_FILE_SIZE`.
-
-Пример теста ротации в PowerShell (перед стартом приложения):
-
-```powershell
-$env:LOG_DIR = 'logs-lab'
-$env:LOG_MAX_FILE_SIZE = '10KB'
-$env:APP_LOG_LEVEL = 'DEBUG'
-mvn spring-boot:run
-```
-
-В другом окне PowerShell создайте серию запросов POST (см. пособие), затем проверьте `logs-lab\archive`. После демонстрации удалите переменные окружения командой `Remove-Item Env:LOG_DIR, Env:LOG_MAX_FILE_SIZE, Env:APP_LOG_LEVEL -ErrorAction SilentlyContinue`.
-
-Для сравнения JUL запустите после компиляции:
-
-```powershell
-java -cp target\classes by.edu.example.taskmanager.logging.JulLoggingDemo
-```
-
-## CI
-
-В эталонном проекте находится `.github/workflows/quality.yml`. После публикации проекта в GitHub Workflow выполняется на `windows-latest`, устанавливает Temurin JDK 21 и запускает `mvn -B -ntp -Pquality-gate clean verify`. При нарушениях quality gate Job получает статус failure; диагностические отчёты загружаются даже при ошибке.
-
-## Важное замечание о проверке
-
-Проект и инструкции подготовлены под Maven и JDK 21. В среде подготовки комплекта Maven не был установлен, поэтому здесь не выполнялся фактический `mvn clean verify`; перед раздачей группе преподавателю следует выполнить обе Maven-команды в своей Windows-среде и сверить фактические версии плагинов с локальным Maven Central.
+MDC (Mapped Diagnostic Context)
+MDC — это «словарик» (ключ → значение), который привязан к 
+текущему потоку выполнения (под капотом там ThreadLocal).
+Мы кладём ID один раз при входе запроса в фильтр:
+MDC.put("requestId", requestId);
+Дальше запрос летит в TaskController → TaskService → ApiExceptionHandler. Ни в один из этих классов не нужно передавать requestId параметром!

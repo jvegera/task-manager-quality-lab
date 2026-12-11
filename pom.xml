@@ -22,7 +22,6 @@
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <!-- Явно фиксируем совместимые актуальные версии фасада и реализации логирования. -->
         <slf4j.version>2.0.20</slf4j.version>
         <logback.version>1.6.7</logback.version>
         <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
@@ -115,6 +114,7 @@
                 <dependencies>
                     <dependency>
                         <groupId>com.puppycrawl.tools</groupId>
+<!--                                                                ниже  тут-->
                         <artifactId>checkstyle</artifactId>
                         <version>${checkstyle.version}</version>
                     </dependency>
@@ -127,7 +127,7 @@
                     <failOnViolation>true</failOnViolation>
                 </configuration>
             </plugin>
-
+            <!--                                                                ниже  тут-->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-pmd-plugin</artifactId>
@@ -142,7 +142,7 @@
                     <includeTests>false</includeTests>
                 </configuration>
             </plugin>
-
+            <!--                                                                ниже  тут-->
             <plugin>
                 <groupId>com.github.spotbugs</groupId>
                 <artifactId>spotbugs-maven-plugin</artifactId>
